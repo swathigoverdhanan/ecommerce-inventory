@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce Inventory & Order Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .product-container, .order-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .card h3 {
+      margin: 0;
+      color: #333;
+    }
+    .card p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #555;
+    }
+    button {
+      background: #27ae60;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover {
+      background: #1e8449;
+    }
+    pre {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>🛒 E-Commerce Inventory & Order Management</h1>
+
+  <h2>Available Products</h2>
+  <div class="product-container" id="productContainer"></div>
+
+  <h2>Your Orders</h2>
+  <div class="order-container" id="orderContainer"></div>
+
+  <h2>Order Confirmation</h2>
+  <pre id="confirmation"></pre>
+
+  <script>
+    // 1. Product catalog
+    let products = {
+      1: { id: 1, name: "Laptop", price: 55000, stock: 5, supplier: { email: "supplier@tech.com" } },
+      2: { id: 2, name: "Smartphone", price: 25000, stock: 8 },
+      3: { id: 3, name: "Headphones", price: 2000, stock: 15, supplier: { email: "music@supplier.com" } },
+      4: { id: 4, name: "Smartwatch", price: 7000, stock: 10 }
+    };
+
+    let orders = [];
+
+    // 2. Display products with destructuring
+    function renderProducts() {
+      const container = document.getElementById("productContainer");
+      container.innerHTML = "";
+      for (let key in products) {
+        const { name, price, stock } = products[key];
+        container.innerHTML += `
+          <div class="card">
+            <h3>${name}</h3>
+            <p>Price: ₹${price}</p>
+            <p>Stock: ${stock}</p>
+            <button onclick="placeOrder(${key})">Order</button>
+          </div>
+        `;
+      }
+    }
+
+    // 3. Update stock using spread operator
+    function placeOrder(id) {
+      if (products[id].stock > 0) {
+        const orderedProduct = { ...products[id] };
+        orders.push(orderedProduct);
+
+        // Reduce stock
+        products = {
+          ...products,
+          [id]: { ...products[id], stock: products[id].stock - 1 }
+        };
+
+        renderProducts();
+        renderOrders();
+        generateConfirmation();
+      } else {
+        alert("❌ Out of Stock!");
+      }
+    }
+
+    // Show orders
+    function renderOrders() {
+      const container = document.getElementById("orderContainer");
+      container.innerHTML = "";
+      orders.forEach(({ name, price }, index) => {
+        container.innerHTML += `
+          <div class="card">
+            <h3>${name}</h3>
+            <p>Price: ₹${price}</p>
+          </div>
+        `;
+      });
+    }
+
+    // 4. Rest parameter function to calculate total price
+    function getTotal(...items) {
+      return items.reduce((acc, item) => acc + item.price, 0);
+    }
+
+    // 5. Generate order confirmation with template literals
+    function generateConfirmation() {
+      if (orders.length === 0) {
+        document.getElementById("confirmation").textContent = "No orders placed yet.";
+        return;
+      }
+
+      let confirmationText = `Order Confirmation
+---------------------------------
+Products Ordered:
+`;
+
+      orders.forEach(product => {
+        confirmationText += `${product.name} - ₹${product.price}
+Supplier: ${product.supplier?.email || "Not Provided"}\n`;
+      });
+
+      confirmationText += `---------------------------------
+Total Amount: ₹${getTotal(...orders)}
+Thank you for shopping with us! 🛍️
+      `;
+
+      document.getElementById("confirmation").textContent = confirmationText;
+    }
+
+    // Initial render
+    renderProducts();
+  </script>
+</body>
+</html>
